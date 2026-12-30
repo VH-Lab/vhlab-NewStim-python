@@ -1,9 +1,9 @@
 # MATLAB -> Python bridge contract for the vhlab_newstim.stimuli package.
 #
 # Every module in this package must appear here, and every MATLAB function
-# under `Stimuli` must appear here with a `status`. Nothing in this package is
-# ported yet: the entries below are the survey, written before the first port
-# so that each one can be updated in the commit that ports its function.
+# under `Stimuli` must appear here with a `status`. The entries of functions that
+# are not ported are the survey, written before the first port so that each one
+# can be updated in the commit that ports its function.
 #
 # See PORTING_INSTRUCTIONS for the convention and the status vocabulary.
 
@@ -16,7 +16,7 @@ project_metadata:
   naming_policy: "Strict MATLAB Mirror"
   indexing_policy: "Semantic Parity (1-based for user concepts, 0-based for internal data)"
   matlab_file_count: 232
-  coverage: "0 of 232 MATLAB functions ported; 132 not_applicable, 100 not_yet_ported."
+  coverage: "5 of 232 MATLAB functions ported; 132 not_applicable, 95 not_yet_ported."
   notes: >
     Nineteen stimulus classes - @stimulus and its eighteen concrete children -
     plus three more under in_development and two custom draw procedures. The
@@ -877,54 +877,115 @@ functions:
   - name: getparameters
     matlab_class: hartleystim
     type: method
-    status: not_yet_ported
+    status: ported
     matlab_path: "Stimuli/@hartleystim/getparameters.m"
     matlab_last_sync_hash: "0ae6822"
+    python_path: "src/vhlab_newstim/stimuli/hartleystim.py"
+    input_arguments:
+      - name: S
+        type_matlab: "hartleystim object"
+        type_python: "hartleystim"
+        python_name: "self"
+    output_arguments:
+      - name: P
+        type_matlab: "struct"
+        type_python: "dict"
     decision_log: >
-      The read surface. Returns the parameter struct that describes what was
-      shown, which is the whole reason this repository exists:
-      ndi.daq.metadatareader.NewStimStims calls getparameters(get(ss,i)) on
-      every stimulus of a recovered stimscript. Port this before anything else
-      in this class.
+      The read surface: the parameters that describe what was shown, as a dict
+      with the MATLAB names. It returns a copy, as MATLAB does by value.
 
   - name: hartleynumbers
     matlab_class: hartleystim
     type: method
-    status: not_yet_ported
+    status: ported
     matlab_path: "Stimuli/@hartleystim/hartleynumbers.m"
     matlab_last_sync_hash: "0ae6822"
+    python_path: "src/vhlab_newstim/stimuli/hartleystim.py"
+    input_arguments:
+      - name: HSstim
+        type_matlab: "hartleystim object"
+        type_python: "hartleystim"
+        python_name: "self"
+      - name: pixels_per_cm
+        type_matlab: "global variable of NewStimGlobals"
+        type_python: "float, keyword-only"
+    output_arguments:
+      - name: s
+        type_matlab: "double column vector"
+        type_python: "np.ndarray of int"
+      - name: kxv
+        type_matlab: "double column vector"
+        type_python: "np.ndarray of int"
+      - name: kyv
+        type_matlab: "double column vector"
+        type_python: "np.ndarray of int"
+      - name: order
+        type_matlab: "double column vector"
+        type_python: "np.ndarray of int"
     decision_log: >
-      Returns the Hartley basis numbers to be shown. This is what reverse-
-      correlation and frame-by-frame analysis read back out of a stimulus, so
-      it is squarely in the reading scope. Numeric and portable. Not yet
-      ported - no Python caller yet.
+      The Hartley numbers of every frame, needed by the hartley calculator of
+      NDIcalc-vis-python. MATLAB selects its generator with
+      rand('state',randState); that generator is written out in
+      hartleystim.py (_rand_state) and gives the order that MATLAB stored for
+      all 16800 frames of the calculator's self-test. order is counted from 1
+      under the indexing policy: it numbers stimuli. pixels_per_cm is an
+      argument; see hartleyrange. Only 35-element states are accepted.
 
   - name: hartleyrange
     matlab_class: hartleystim
     type: method
-    status: not_yet_ported
+    status: ported
     matlab_path: "Stimuli/@hartleystim/hartleyrange.m"
     matlab_last_sync_hash: "0ae6822"
+    python_path: "src/vhlab_newstim/stimuli/hartleystim.py"
+    input_arguments:
+      - name: HSstim
+        type_matlab: "hartleystim object"
+        type_python: "hartleystim"
+        python_name: "self"
+      - name: pixels_per_cm
+        type_matlab: "global variable of NewStimGlobals"
+        type_python: "float, keyword-only"
+    output_arguments:
+      - name: s
+        type_matlab: "double column vector"
+        type_python: "np.ndarray of int"
+      - name: kxv
+        type_matlab: "double column vector"
+        type_python: "np.ndarray of int"
+      - name: kyv
+        type_matlab: "double column vector"
+        type_python: "np.ndarray of int"
     decision_log: >
-      Returns the range of Hartley parameters covered. This is what reverse-
-      correlation and frame-by-frame analysis read back out of a stimulus, so
-      it is squarely in the reading scope. Numeric and portable. Not yet
-      ported - no Python caller yet.
+      The Hartley numbers that are shown, each once, in the order of MATLAB's
+      find. MATLAB reads pixels_per_cm from NewStimGlobals, a setting of the
+      computer that is not stored with the stimulus. Python has no such
+      global, so it is an argument, and it has no default because a wrong
+      value can silently give a wrong sequence.
 
   - name: hartleystim
     matlab_class: hartleystim
     type: class
-    status: not_yet_ported
+    status: ported
     matlab_path: "Stimuli/@hartleystim/hartleystim.m"
     matlab_last_sync_hash: "0ae6822"
+    python_path: "src/vhlab_newstim/stimuli/hartleystim.py"
+    input_arguments:
+      - name: Hparams
+        type_matlab: "struct, or 'default' or 'graphical'"
+        type_python: "dict"
+      - name: OLDSTIM
+        type_matlab: "hartleystim object"
+        type_python: "not accepted"
+    output_arguments:
+      - name: hso
+        type_matlab: "hartleystim object"
+        type_python: "hartleystim"
     decision_log: >
-      Constructor for the hartleystim class. A Python reader needs the data
-      half of it - the object recovered from a stims.mat has to be represented
-      as something - but only that half: the MATLAB constructor also registers
-      the class with NewStimListAdd and, when handed 'graphical', opens a
-      parameter dialog. Port it as a data class built from the struct
-      scipy.io.loadmat hands back, not as a translation of the constructor's
-      control flow.
+      The data half of the constructor: a class made from the parameters. It
+      does not register the class (NewStimListAdd), does not check the
+      parameters, has no 'default' or 'graphical' form and makes no display
+      preferences, because all those serve to show a stimulus.
 
   - name: loadstim
     matlab_class: hartleystim
@@ -957,14 +1018,25 @@ functions:
   - name: numframes
     matlab_class: hartleystim
     type: method
-    status: not_yet_ported
+    status: ported
     matlab_path: "Stimuli/@hartleystim/numframes.m"
     matlab_last_sync_hash: "0ae6822"
+    python_path: "src/vhlab_newstim/stimuli/hartleystim.py"
+    input_arguments:
+      - name: HSstim
+        type_matlab: "hartleystim object"
+        type_python: "hartleystim"
+        python_name: "self"
+      - name: pixels_per_cm
+        type_matlab: "global variable of NewStimGlobals"
+        type_python: "float, keyword-only"
+    output_arguments:
+      - name: n
+        type_matlab: "double"
+        type_python: "int"
     decision_log: >
-      Returns the number of frames in the stimulus. This is what reverse-
-      correlation and frame-by-frame analysis read back out of a stimulus, so
-      it is squarely in the reading scope. Numeric and portable. Not yet
-      ported - no Python caller yet.
+      The number of frames, reps times the number of Hartley stimuli.
+      pixels_per_cm is an argument; see hartleyrange.
 
   - name: verifyhartleystim
     matlab_class: hartleystim
