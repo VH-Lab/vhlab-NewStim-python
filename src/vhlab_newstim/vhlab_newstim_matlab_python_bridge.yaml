@@ -6,9 +6,8 @@
 # at all. Function-level entries live in the per-subpackage bridge files listed
 # under `subpackages`.
 #
-# Nothing is ported yet. That is the point of writing this file first: the
-# defining fact about this repository is what it deliberately leaves behind,
-# and that half can be written today, in full, from the survey below.
+# It was written before the first port, because the defining fact about this
+# repository is what it deliberately leaves behind. Ported so far: hartleystim.
 #
 # See PORTING_INSTRUCTIONS for the convention and the status vocabulary.
 
@@ -21,9 +20,9 @@ project_metadata:
   indexing_policy: "Semantic Parity (1-based for user concepts, 0-based for internal data)"
   matlab_file_count: 417
   coverage: >
-    417 .m files in vhlab-NewStim-matlab; 0 of them are ported. Every one of
+    417 .m files in vhlab-NewStim-matlab; 5 of them are ported. Every one of
     the 417 is accounted for below, per area, and per function in the three
-    areas that have a Python subpackage waiting for them.
+    areas that have a Python subpackage.
 
 # The decision that shapes this repository, recorded once so that the per-area
 # entries below can refer to it rather than restate it.
@@ -74,7 +73,7 @@ subpackages:
     python_path: "src/vhlab_newstim/stimuli"
     matlab_path: "Stimuli"
     bridge_file: "src/vhlab_newstim/stimuli/vhlab_newstim_matlab_python_bridge.yaml"
-    coverage: "0 of 232 MATLAB functions ported. 100 are in the reading scope, 132 are not_applicable. Excludes `Stimuli/Display objs`, which has its own subpackage."
+    coverage: "5 of 232 MATLAB functions ported. 100 are in the reading scope, 132 are not_applicable. Excludes `Stimuli/Display objs`, which has its own subpackage."
 
   - python_package: "vhlab_newstim.display"
     python_path: "src/vhlab_newstim/display"
@@ -113,7 +112,7 @@ coverage_areas:
 
   - matlab_path: "Stimuli (@stimulus and the 18 concrete stimulus classes)"
     matlab_file_count: 199
-    status: not_yet_ported
+    status: partially_ported
     decision_log: >
       Nineteen classes, and the split inside each of them is the same: all
       nineteen define getparameters, which is the read surface; eighteen define
@@ -294,3 +293,13 @@ downstream_requirements:
       made VHTrig emit stimulus numbers modulo 256, so the overflow is now a
       property of the trigger hardware rather than an accident. Port
       getDisplayOrder with that in mind.
+
+  - requested_by: "NDIcalc-vis-python, ndi.calc.vis.hartley"
+    matlab_function: "hartleystim, hartleynumbers"
+    matlab_path: "Stimuli/@hartleystim"
+    status: ported
+    decision_log: >
+      The calculator needs the Hartley numbers of every frame, which are not
+      stored with the stimulus but made again from its parameters and random
+      state. It works from the parameters in an NDI stimulus_presentation
+      document, so it needs no stims.mat reader.
